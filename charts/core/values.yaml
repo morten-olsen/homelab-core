@@ -625,7 +625,7 @@ operators:
 
   intel-device-plugins-gpu:
     enabled: false
-    version: 0.37.1
+    version: 0.37.2
     namespace: intel-device-plugins
     repoURL: https://intel.github.io/helm-charts
     chart: intel-device-plugins-gpu
