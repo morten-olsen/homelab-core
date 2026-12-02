@@ -273,6 +273,7 @@ helm lint ./charts/monitor
 
 ## Troubleshooting Tips
 
+- For gateway scrape duplicates, read [gateway duplicate message timestamps](docs/monitoring.md#gateway-duplicate-message-timestamps) before changing telemetry or restarting pods.
 - If ArgoCD Applications aren't syncing, check repository connectivity and permissions
 - If operators fail to install, verify Helm repository URLs and chart versions
 - If sync waves aren't working, check annotation values and ArgoCD version

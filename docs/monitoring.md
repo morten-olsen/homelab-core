@@ -202,8 +202,9 @@ it is not a public-request SLO or WAF overhead measurement. Derived rates can
 bridge collection gaps and do not certify continuous coverage.
 
 Rule-hit rankings, anomaly distributions and would-block counts are shown as
-unavailable rather than fabricated charts. The separate duplicate message-counter
-finding remains open; affected counters are not used by this dashboard. Links
+unavailable rather than fabricated charts. The duplicate message counters are
+filtered for NetBird at scrape time; affected counters are not used by this
+dashboard. Links
 lead to the controlled runtime procedure and sanitized task evidence, never raw
 requests or audit records.
 
@@ -239,15 +240,23 @@ unlabeled conflicting counters; this diagnostic alone did not clear the alert
 or prove an upstream allocator fix. Remove temporary diagnostic resources when
 finished, and make the retained configuration through GitOps.
 
-After reconciliation, inspect the live Telemetry and gateway `istio.stats`
-configuration, then check the entire raw merged payload for duplicate
-name/label identities. Old counters can survive an xDS update; if they remain,
-perform a controlled rolling gateway restart to retire those scopes, recording
-the recovery action in the task. Verify gateway availability and NetBird
-endpoints through the rollover. Confirm both gRPC families have retained
-samples on both TLS listeners, and retain the Envoy, `waf_filter_tx_total` and
-agent health metrics from the same scrape. Finally require no increase in
+The December 2 follow-up found collisions even with `gateway_listener_port`:
+eight conflicting identities (two metric families, two NetBird workloads, two
+TLS listeners) on both 15020 and 15090. Listener labeling alone is insufficient.
+The gateway PodMonitor therefore drops only these two message-counter families
+when `source_workload=gateway`, `destination_workload_namespace=prod` and
+`destination_workload` is `netbird-management` or `netbird-signal`. This loses
+message-count telemetry for those workloads, including any nonconflicting
+samples in that scope; it preserves all other workloads and metric families.
+Before applying this filter, the 35 provisioned Grafana dashboard ConfigMaps,
+237 live Prometheus rules and application GitOps sources had no consumers of
+these counters; Prometheus had no remote-write destinations. Gateway latency,
+request/response bytes, Envoy, WAF transaction and agent health remain scraped.
+No gateway restart, data deletion or alert suppression is needed.
+
+When reconsidering this filter, first verify an exporter repair against the
+entire raw merged payload; listener labels alone do not prove unique identities.
+After reconciliation, require no increase in
 `prometheus_target_scrapes_sample_duplicate_timestamp_total` over the full
-five-minute rule lookback, no new ingest warnings, and no active
-`PrometheusDuplicateTimestamps`
-in Prometheus or Alertmanager. Run the base repository's `task health:check`.
+five-minute rule lookback, no new ingest warnings, healthy gateway targets and
+no active `PrometheusDuplicateTimestamps` in Prometheus or Alertmanager.

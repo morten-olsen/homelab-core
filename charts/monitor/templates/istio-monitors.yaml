@@ -42,6 +42,12 @@ spec:
     - port: http-envoy-prom
       interval: 15s
       path: /stats/prometheus
+      # NetBird gRPC message counters collide even with gateway_listener_port.
+      # No dashboard or rule consumes them; retain all other gateway telemetry.
+      metricRelabelings:
+        - sourceLabels: [__name__, source_workload, destination_workload_namespace, destination_workload]
+          regex: 'istio_(request|response)_messages_total;gateway;prod;netbird-(management|signal)'
+          action: drop
       relabelings:
         - sourceLabels: [__address__]
           regex: '(.+):[0-9]+'

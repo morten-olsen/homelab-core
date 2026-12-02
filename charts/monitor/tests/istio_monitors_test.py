@@ -28,12 +28,29 @@ assert rewrite["targetLabel"] == "__address__"
 assert rewrite["replacement"] == "${1}:15020"
 match = re.fullmatch(rewrite["regex"], "10.42.0.93:15090")
 assert match and match.group(1) == "10.42.0.93", "Use the pod IP, not a Service or admin port"
-assert not agent.get("metricRelabelings"), "Retain gateway Envoy, waf_filter_* and agent health together"
+drop, = agent["metricRelabelings"]
+assert drop["sourceLabels"] == [
+    "__name__", "source_workload", "destination_workload_namespace", "destination_workload"
+]
+assert drop["action"] == "drop" and set(drop) == {"sourceLabels", "regex", "action"}
+for metric in ["istio_request_messages_total", "istio_response_messages_total"]:
+    for workload in ["netbird-management", "netbird-signal"]:
+        assert re.fullmatch(drop["regex"], f"{metric};gateway;prod;{workload}")
+# Preserve useful gateway families and these counters for every other workload.
+for metric in ["waf_filter_tx_total", "istio_agent_wasm_cache_entries",
+               "istio_requests_total", "istio_request_duration_milliseconds_bucket",
+               "istio_request_bytes_sum", "istio_response_bytes_sum", "envoy_server_uptime"]:
+    assert not re.fullmatch(drop["regex"], f"{metric};gateway;prod;netbird-management")
+for identity in ["istio_request_messages_total;other;prod;netbird-management",
+                 "istio_response_messages_total;gateway;staging;netbird-signal",
+                 "istio_request_messages_total;gateway;prod;other",
+                 "istio_request_messages_total;gateway;prod;netbird-management-extra"]:
+    assert not re.fullmatch(drop["regex"], identity)
 assert {obj["kind"] for obj in objects} == {"PodMonitor", "ServiceMonitor"}
 print("ok: a single merged gateway scrape avoids sidecar interception and retains WAF transactions")
 
 # gRPC streams on private/public listeners can otherwise export the same
-# identity twice. Keep the fix at the producer and limited to these counters.
+# identity twice. Retain the producer labels; the scrape filter is limited to NetBird.
 output = subprocess.check_output([
     "helm", "template", "monitor", str(chart), "--namespace", "monitoring",
     "--show-only", "templates/gateway-telemetry.yaml"
