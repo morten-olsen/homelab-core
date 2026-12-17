@@ -136,6 +136,12 @@ resources:
       parameters:
         # Shared application pools already consume roughly 90 connections.
         max_connections: "200"
+        # Postgres is the backbone of most applications, on a 94 GB node. The
+        # 128 MB default let one busy database evict every other's pages.
+        # Changing shared_buffers restarts the instance.
+        shared_buffers: "8GB"
+        # A planner hint for what the OS can cache, not an allocation.
+        effective_cache_size: "32GB"
     storage:
       size: 10Gi
       storageClassName: local-path
