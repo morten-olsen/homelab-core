@@ -116,14 +116,19 @@ operators:
 
   external-secrets:
     enabled: true
-    version: 2.15.0
+    version: 3.0.0
     namespace: external-secrets
     repoURL: https://charts.external-secrets.io
     chart: external-secrets
     values:
       installCRDs: true
 
-      # Stage the existing effective access before changing aggregation.
+      # Keep the 2.15 default roles unchanged. The 3.x view role includes
+      # STS generators and its edit role drops existing generator access.
+      rbac:
+        aggregateToView: false
+        aggregateToEdit: false
+        aggregateToAdmin: false
       extraObjects:
         - apiVersion: rbac.authorization.k8s.io/v1
           kind: ClusterRole
