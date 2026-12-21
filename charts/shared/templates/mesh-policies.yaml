@@ -74,6 +74,54 @@ spec:
                       notPrincipals:
                         - cluster.local/ns/istio-ingress/sa/gateway
 
+# ============================================================================
+# Kyverno GeneratingPolicy: auto-generate namespace isolation
+#
+# For any namespace with istio-injection=enabled that does NOT have
+# homelab.mortenolsen.pro/mesh-isolation=skip, generate an Istio
+# AuthorizationPolicy that blocks cross-namespace traffic except
+# from the ingress gateway and monitoring (prometheus scraping).
+# ============================================================================
+---
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: mesh-namespace-isolation
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  matchConditions:
+    - name: injected-and-not-exempt
+      expression: >-
+        has(object.metadata.labels) && "istio-injection" in object.metadata.labels &&
+        object.metadata.labels["istio-injection"] == "enabled" &&
+        (!("homelab.mortenolsen.pro/mesh-isolation" in object.metadata.labels) ||
+        object.metadata.labels["homelab.mortenolsen.pro/mesh-isolation"] != "skip")
+  variables:
+    - name: namespace
+      expression: object.metadata.name
+  generate:
+    - expression: >-
+        generator.Apply(variables.namespace, [dyn({
+          "apiVersion": "security.istio.io/v1",
+          "kind": "AuthorizationPolicy",
+          "metadata": dyn({"name": "ns-isolation", "namespace": variables.namespace}),
+          "spec": dyn({
+            "action": "DENY",
+            "rules": [dyn({"from": [dyn({"source": dyn({
+              "notNamespaces": [variables.namespace, "monitoring"],
+              "notPrincipals": ["cluster.local/ns/istio-ingress/sa/gateway"]
+            })})]})]
+          })
+        })])
+
 {{- if .Values.global.gatewayAddress }}
 # The reports controller watches the same triggers as the GeneratingPolicy.
 ---
