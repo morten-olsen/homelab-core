@@ -23,7 +23,7 @@ resources:
 
   gateway:
     enabled: true
-    version: 1.31.4
+    version: 1.31.6
     namespace: istio-ingress
     resources:
       requests:
