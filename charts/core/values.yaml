@@ -721,10 +721,10 @@ operators:
 
   istiod:
     enabled: true
-    version: 1.31.6
+    version: 58bbdb15cbadd09e0b2ea509f661881585df398d
     namespace: istio-system
-    repoURL: https://blob.istio.io/istio-release/charts
-    chart: istiod
+    repoURL: https://github.com/morten-olsen/homelab-core.git
+    path: downstream/istiod
     values:
       meshConfig:
         # Enable Ingress support - Istio will handle Kubernetes Ingress resources
