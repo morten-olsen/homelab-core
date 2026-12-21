@@ -23,58 +23,6 @@ rules:
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
 # ============================================================================
-# Kyverno ClusterPolicy: auto-generate namespace isolation
-#
-# For any namespace with istio-injection=enabled that does NOT have
-# homelab.mortenolsen.pro/mesh-isolation=skip, generate an Istio
-# AuthorizationPolicy that blocks cross-namespace traffic except
-# from the ingress gateway and monitoring (prometheus scraping).
-# ============================================================================
----
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: mesh-namespace-isolation
-spec:
-  admission: true
-  background: true
-  rules:
-    - name: generate-ns-isolation
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-              selector:
-                matchLabels:
-                  istio-injection: enabled
-      exclude:
-        any:
-          - resources:
-              selector:
-                matchLabels:
-                  homelab.mortenolsen.pro/mesh-isolation: skip
-      generate:
-        # Retain isolation while the CEL generator takes ownership.
-        orphanDownstreamOnPolicyDelete: true
-        synchronize: true
-        apiVersion: security.istio.io/v1
-        kind: AuthorizationPolicy
-        name: ns-isolation
-        namespace: "{{`{{request.object.metadata.name}}`}}"
-        data:
-          spec:
-            action: DENY
-            rules:
-              - from:
-                  - source:
-                      notNamespaces:
-                        - "{{`{{request.object.metadata.name}}`}}"
-                        - monitoring
-                      notPrincipals:
-                        - cluster.local/ns/istio-ingress/sa/gateway
-
-# ============================================================================
 # Kyverno GeneratingPolicy: auto-generate namespace isolation
 #
 # For any namespace with istio-injection=enabled that does NOT have

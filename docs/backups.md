@@ -63,7 +63,7 @@ without per-app secrets.
 
 The NFS server only exports `/mnt/HDD/k8s/backups`; per-app subdirectories
 under it must exist before a mover pod can mount one. A Kyverno
-`ClusterPolicy` (`backup-nfs-mkdir`, defined in
+`GeneratingPolicy` (`backup-nfs-mkdir`, defined in
 `charts/shared/templates/backup-mkdir-policy.yaml`) handles this
 automatically:
 
