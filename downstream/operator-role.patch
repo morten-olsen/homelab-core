@@ -1,0 +1,30 @@
+--- kube-prometheus-stack/templates/prometheus-operator/clusterrole.yaml
++++ kube-prometheus-stack/templates/prometheus-operator/clusterrole.yaml
+@@ -7,24 +7,22 @@
+   labels:
+     {{- include "kube-prometheus-stack.prometheus-operator.labels" . | nindent 4 }}
+ rules:
++- apiGroups: ["monitoring.coreos.com"]
++  resources: ["alertmanagerconfigs/status"]
++  verbs: ["update", "patch"]
+ - apiGroups:
+   - monitoring.coreos.com
+   resources:
+   - alertmanagers
+-  - alertmanagers/finalizers
+   - prometheusagents
+-  - prometheusagents/finalizers
+   - prometheuses
+-  - prometheuses/finalizers
+   - thanosrulers
+-  - thanosrulers/finalizers
+   verbs:
+   - patch
+ - apiGroups:
+   - monitoring.coreos.com
+   resources:
+   - alertmanagers/status
+-  - alertmanagerconfigs/status
+   - podmonitors/status
+   - probes/status
+   - prometheuses/status

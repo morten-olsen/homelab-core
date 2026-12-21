@@ -1,0 +1,6 @@
+apiVersion: v2
+name: homelab-monitoring
+version: 0.1.0
+dependencies:
+  - name: kube-prometheus-stack
+    version: 96.9.1
