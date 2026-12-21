@@ -35,8 +35,7 @@ assert spec["redirectUris"] == ["https://grafana.example.org/login/generic_oauth
 app, = [o for o in objects if o["kind"] == "Application" and o["metadata"]["name"] == "prometheus-operator"]
 source = app["spec"]["source"]
 rendered = documents(subprocess.check_output([
-    "helm", "template", "prometheus-operator", source["chart"],
-    "--repo", source["repoURL"], "--version", source["targetRevision"],
+    "helm", "template", "prometheus-operator", str(chart.parents[1] / source["path"]),
     "--namespace", "monitoring", "--values", "-",
 ], input=source["helm"]["values"], text=True))
 config, = [o for o in rendered if o["kind"] == "ConfigMap" and o["metadata"]["name"] == "prometheus-operator-grafana"]
@@ -58,3 +57,9 @@ assert env["GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"]["valueFrom"] == {
 }
 assert env["GF_SECURITY_ADMIN_USER"]["valueFrom"]["secretKeyRef"]["name"] == "grafana-admin"
 print("ok: grafana SSO admits only the admin group and keeps the local admin")
+
+role, = [o for o in rendered if o["kind"] == "ClusterRole" and o["metadata"]["name"] == "prometheus-operator-kube-p-operator"]
+actions = {verb for rule in role["rules"] if "alertmanagerconfigs/status" in rule.get("resources", []) for verb in rule["verbs"]}
+assert actions == {"patch", "update"}
+assert not any("patch" in rule["verbs"] and any(r.endswith("/finalizers") for r in rule.get("resources", [])) for rule in role["rules"])
+assert not any(o["kind"] == "Role" and o["metadata"]["name"].endswith("-admission") for o in rendered)

@@ -62,6 +62,9 @@ Template for monitoring stack applications
 {{- if and (eq $name "prometheus-operator") $root.Values.grafanaSso.enabled -}}
 {{- $values = mergeOverwrite (deepCopy (default dict $monitoring.values)) (include "homelab-monitor.grafanaSsoValues" $root | fromYaml) -}}
 {{- end -}}
+{{- if eq (default "" $monitoring.path) "downstream/monitor" -}}
+{{- $values = dict "kube-prometheus-stack" $values -}}
+{{- end -}}
 {{- if $monitoring.enabled -}}
 ---
 apiVersion: argoproj.io/v1alpha1

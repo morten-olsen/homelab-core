@@ -26,19 +26,28 @@ grafanaSso:
 monitoring:
   prometheus-operator:
     enabled: true
-    version: 91.9.0
+    version: 76e1b075fc7627716f4ace8dc500934a2a644f23
     namespace: monitoring
-    repoURL: https://prometheus-community.github.io/helm-charts
-    chart: kube-prometheus-stack
+    repoURL: https://github.com/morten-olsen/homelab-core.git
+    path: downstream/monitor
     ignoreDifferences:
       - group: monitoring.coreos.com
         kind: Alertmanager
         jqPathExpressions:
           - .spec.hostNetwork
     values:
+      prometheusOperator:
+        admissionWebhooks:
+          failurePolicy: Ignore
+          patch:
+            enabled: false
+          certManager:
+            enabled: true
       # Prometheus configuration
       prometheus:
         prometheusSpec:
+          image:
+            tag: v3.15.0-distroless
           retention: 30d
           retentionSize: 50GiB
           storageSpec:
@@ -67,6 +76,8 @@ monitoring:
 
       # Grafana configuration
       grafana:
+        image:
+          tag: 13.2.3-distroless
         enabled: true
         admin:
           existingSecret: grafana-admin
@@ -92,6 +103,8 @@ monitoring:
       alertmanager:
         enabled: true
         alertmanagerSpec:
+          image:
+            tag: v0.34.1
           storage:
             volumeClaimTemplate:
               spec:
