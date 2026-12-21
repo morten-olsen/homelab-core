@@ -47,7 +47,7 @@ monitoring:
       prometheus:
         prometheusSpec:
           image:
-            tag: v3.15.0-distroless
+            tag: v3.17.0-distroless
           retention: 30d
           retentionSize: 50GiB
           storageSpec:
