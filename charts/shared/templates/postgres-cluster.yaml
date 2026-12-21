@@ -6,7 +6,6 @@ metadata:
   name: postgres-cluster
   namespace: "{{ .Release.Namespace }}"
   annotations:
-    cnpg.io/reconciliationLoop: "disabled"
     argocd.argoproj.io/sync-options: Delete=false
 
 spec:
