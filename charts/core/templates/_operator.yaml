@@ -9,6 +9,11 @@
 {{- $global := $root.Values.global -}}
 {{- $operator := index $root.Values.operators $name -}}
 {{- $syncPolicy := default $global.syncPolicy $operator.syncPolicy -}}
+{{- /* Pilot owns the validating webhook failure policy after startup. */ -}}
+{{- if or (eq $name "istio-base") (eq $name "istiod") -}}
+{{- $syncPolicy = deepCopy $syncPolicy -}}
+{{- $_ := set $syncPolicy "syncOptions" (append $syncPolicy.syncOptions "RespectIgnoreDifferences=true" | uniq) -}}
+{{- end -}}
 {{- $values := $operator.values -}}
 {{- if and (eq $name "argocd") $root.Values.argocdSso.enabled -}}
 {{- $values = mergeOverwrite (deepCopy (default dict $operator.values)) (include "homelab-core.argocdSsoValues" $root | fromYaml) -}}

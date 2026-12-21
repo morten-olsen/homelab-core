@@ -706,7 +706,7 @@ operators:
 
   istio-base:
     enabled: true
-    version: 1.31.6
+    version: 1.32.2
     namespace: istio-system
     repoURL: https://blob.istio.io/istio-release/charts
     chart: base
