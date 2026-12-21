@@ -123,6 +123,61 @@ operators:
     values:
       installCRDs: true
 
+      # Stage the existing effective access before changing aggregation.
+      extraObjects:
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRole
+          metadata:
+            name: external-secrets-view-compat
+            labels:
+              rbac.authorization.k8s.io/aggregate-to-view: "true"
+              rbac.authorization.k8s.io/aggregate-to-edit: "true"
+              rbac.authorization.k8s.io/aggregate-to-admin: "true"
+          rules:
+            - apiGroups: [external-secrets.io]
+              resources: &storeResources
+                - clusterpushsecrets
+                - clustersecretstores
+                - externalsecrets
+                - pushsecrets
+                - secretstores
+              verbs: [get, watch, list]
+            - apiGroups: [generators.external-secrets.io]
+              resources: &generatorResources
+                - acraccesstokens
+                - beyondtrustworkloadcredentialsdynamicsecrets
+                - cloudsmithaccesstokens
+                - clustergenerators
+                - ecrauthorizationtokens
+                - fakes
+                - gcraccesstokens
+                - generatorstates
+                - githubaccesstokens
+                - gitlabdeploytokens
+                - grafanas
+                - mfas
+                - passwords
+                - quayaccesstokens
+                - sshkeys
+                - uuids
+                - vaultdynamicsecrets
+                - webhooks
+              verbs: [get, watch, list]
+        - apiVersion: rbac.authorization.k8s.io/v1
+          kind: ClusterRole
+          metadata:
+            name: external-secrets-edit-compat
+            labels:
+              rbac.authorization.k8s.io/aggregate-to-edit: "true"
+              rbac.authorization.k8s.io/aggregate-to-admin: "true"
+          rules:
+            - apiGroups: [external-secrets.io]
+              resources: *storeResources
+              verbs: [create, delete, deletecollection, patch, update]
+            - apiGroups: [generators.external-secrets.io]
+              resources: *generatorResources
+              verbs: [create, delete, deletecollection, patch, update]
+
   # Adopt the existing Flux 2.6.4 installation without changing its controllers.
   # Renovate updates the maintained chart, including controller images and CRDs.
   flux:
