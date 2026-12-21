@@ -844,7 +844,7 @@ operators:
 
   volsync:
     enabled: true
-    version: 0.16.0
+    version: 0.17.0
     namespace: volsync-system
     repoURL: https://backube.github.io/helm-charts
     chart: volsync
