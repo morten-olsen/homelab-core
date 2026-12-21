@@ -43,8 +43,12 @@ assert {obj["metadata"]["name"] for obj in crds} == {
     "helmreleases.helm.toolkit.fluxcd.io", "buckets.source.toolkit.fluxcd.io",
     "gitrepositories.source.toolkit.fluxcd.io", "helmrepositories.source.toolkit.fluxcd.io",
     "helmcharts.source.toolkit.fluxcd.io", "ocirepositories.source.toolkit.fluxcd.io",
+    "externalartifacts.source.toolkit.fluxcd.io",
 }
 for crd in crds:
+    expected = "v2" if crd["spec"]["group"] == "helm.toolkit.fluxcd.io" else "v1"
+    versions = crd["spec"]["versions"]
+    assert [(v["name"], v["served"], v["storage"]) for v in versions] == [(expected, True, True)]
     annotations = crd["metadata"]["annotations"]
     assert set(annotations["argocd.argoproj.io/sync-options"].split(",")) >= {"Prune=false", "Delete=false"}
 
