@@ -76,6 +76,8 @@ monitoring:
 
       # Grafana configuration
       grafana:
+        # Hold the only SQLite writer for the pre-upgrade recovery copy.
+        replicas: 0
         image:
           tag: 13.2.3-distroless
         enabled: true
