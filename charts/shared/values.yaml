@@ -176,7 +176,7 @@ resources:
     # kubectl login, admin group only; the API server config is on the host.
     kubernetesClient:
       enabled: false
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
     tls:
       enabled: true
       secretName: wildcard-tls
