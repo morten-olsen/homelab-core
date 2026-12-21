@@ -1,5 +1,9 @@
 when:
-  - event: [cron, manual]
+  - event: cron
+    cron: renovate-weekly
+    branch: main
+  - event: manual
+    branch: main
 
 steps:
   renovate:

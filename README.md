@@ -72,15 +72,12 @@ Temporal `bootstrapImage`); custom Helm/OCI rules track the operator and monitor
 chart versions stored in values. The Istio gateway lookup uses
 `https://blob.istio.io/istio-release/charts`; Istio and MariaDB chart groups remain
 coordinated. Image dependencies are not duplicated by custom regex managers.
-Woodpecker's repository cron owns the weekly Renovate cadence (Sunday 03:00 UTC).
-There is no second package-level schedule that could prevent that run from
-opening updates. Container image minor and patch updates form a separate group
-and merge after CI passes on a subsequent Renovate run. Renovate performs PR
-merges itself (`platformAutomerge: false`) because Forgejo has no branch
-protections enforcing checks. Major updates, digest-only rebuilds, Helm charts
-(including OCI charts using the Docker datasource), and tools still require
-review. ArgoCD may deploy merged changes automatically; chart validation does not
-prove application runtime compatibility.
+Woodpecker runs `renovate-weekly` on `main` each Sunday at 03:20 UTC.
+To run it on demand, select **Run pipeline** on `main` with workflow `renovate`,
+or use `woodpecker-cli pipeline create --branch main --workflow renovate homelab/core`.
+Wait for other scans to finish before starting one. Renovate opens PRs for
+review without merging them. ArgoCD may deploy changes after a human merge.
+Chart checks alone cannot establish runtime compatibility.
 
 Prefer published image version tags with digest pins. The November 2026 audit
 matched Pi-hole and the Pi-hole DNS backend's version tags to their existing

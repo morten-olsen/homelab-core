@@ -5,7 +5,7 @@
   ],
   "prHourlyLimit": 5,
   "prConcurrentLimit": 10,
-  "automergeType": "pr",
+  "automerge": false,
   "platformAutomerge": false,
   "customManagers": [
     {
@@ -67,23 +67,6 @@
       "matchDatasources": [
         "helm"
       ]
-    },
-    {
-      "description": "Require review unless an image update matches the minor/patch rule below",
-      "matchDatasources": [
-        "helm",
-        "docker"
-      ],
-      "automerge": false
-    },
-    {
-      "description": "Merge container image minor and patch updates after CI passes",
-      "matchDatasources": ["docker"],
-      "matchManagers": ["helm-values", "woodpecker"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Docker images (minor and patch)",
-      "groupSlug": "dockerimages-minor-patch",
-      "automerge": true
     },
     {
       "description": "Replace latest tags with pinned versions",
