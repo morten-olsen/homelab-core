@@ -109,6 +109,8 @@ apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
   name: mesh-virtualservice-resources
+  annotations:
+    policies.kyverno.io/description: "Generate mesh records for private gateway hosts. Reporting watches VirtualServices across namespaces."
 spec:
   evaluation:
     synchronize:
