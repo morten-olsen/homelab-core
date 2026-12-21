@@ -55,6 +55,8 @@ spec:
                 matchLabels:
                   homelab.mortenolsen.pro/mesh-isolation: skip
       generate:
+        # Retain isolation while the CEL generator takes ownership.
+        orphanDownstreamOnPolicyDelete: true
         synchronize: true
         apiVersion: security.istio.io/v1
         kind: AuthorizationPolicy

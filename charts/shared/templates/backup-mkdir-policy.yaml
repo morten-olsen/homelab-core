@@ -21,6 +21,19 @@ rules:
     resources: ["replicationsources"]
     verbs: ["get", "list", "watch"]
 
+# Only the trigger resources are needed for policy reporting.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno:backup-sources:view
+  labels:
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+  - apiGroups: ["volsync.backube"]
+    resources: ["replicationsources"]
+    verbs: ["get", "list", "watch"]
+
 # ============================================================================
 # Kyverno ClusterPolicy: auto-create NFS subdirectories for VolSync sources.
 #
