@@ -834,7 +834,7 @@ operators:
 
   longhorn:
     enabled: false
-    version: 1.12.1
+    version: 1.13.1
     namespace: longhorn
     repoURL: https://charts.longhorn.io
     chart: longhorn
