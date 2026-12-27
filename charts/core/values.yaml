@@ -678,7 +678,7 @@ operators:
 
   intel-device-plugins-operator:
     enabled: false
-    version: 0.37.1
+    version: 0.37.3
     namespace: intel-device-plugins
     repoURL: https://intel.github.io/helm-charts
     chart: intel-device-plugins-operator
