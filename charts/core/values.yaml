@@ -671,7 +671,7 @@ operators:
   # plugin from the GpuDevicePlugin CR that intel-device-plugins-gpu creates.
   node-feature-discovery:
     enabled: false
-    version: 0.19.0
+    version: 0.20.1
     namespace: node-feature-discovery
     repoURL: https://kubernetes-sigs.github.io/node-feature-discovery/charts
     chart: node-feature-discovery
