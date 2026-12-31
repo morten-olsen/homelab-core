@@ -199,7 +199,7 @@ monitoring:
 
 blackboxExporter:
   enabled: true
-  version: "12.1.1"
+  version: "13.0.1"
   repoURL: https://prometheus-community.github.io/helm-charts
   chart: prometheus-blackbox-exporter
   values:
