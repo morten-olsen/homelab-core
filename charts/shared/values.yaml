@@ -131,7 +131,7 @@ resources:
     # Pooled clients continuously reconnect during smart shutdown, so waiting
     # the default three minutes cannot drain this shared application cluster.
     smartShutdownTimeout: 30
-    image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie@sha256:098d55e73d851849dc7eb0cc4d7f2c93c33c57696bcccccedbde746641e21b54
+    image: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie@sha256:d4d779d419b39affea1877ef054e387c2738eef11e22d87ef8f0658b9fa48cf0
     postgresql:
       parameters:
         # Shared application pools already consume roughly 90 connections.
